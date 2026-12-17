@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operator – Sirekap</title>
+<link rel="stylesheet" href="/static/operator.css">
+</head>
+<body>
+
+<!-- ============ Masuk / buat PIN ============ -->
+<div id="login" class="login" hidden>
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="login-logos">
+      <img src="/media/logo/sekolah" alt="" onerror="this.remove()">
+      <img src="/media/logo/panitia" alt="" onerror="this.remove()">
+    </div>
+    <h1>Sirekap</h1>
+    <p class="muted" id="loginSub">Halaman Operator – Rekap Suara Pemilihan</p>
+    <div id="setupNote" class="note" hidden>Belum ada PIN. Buat PIN operator (4–6 angka). Simpan baik-baik: PIN dipakai untuk masuk, finalisasi, dan pengaturan penting.</div>
+    <label>PIN operator<input id="pin1" type="password" inputmode="numeric" maxlength="6" required autofocus></label>
+    <label id="pin2Wrap" hidden>Ulangi PIN<input id="pin2" type="password" inputmode="numeric" maxlength="6"></label>
+    <div id="loginErr" class="err"></div>
+    <button class="btn primary big" id="loginBtn">Masuk</button>
+  </form>
+</div>
+
+<!-- ============ Aplikasi ============ -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <img src="/media/logo/panitia" alt="" onerror="this.remove()">
+      <div><b>Sirekap</b><span>Operator</span></div>
+      <span id="modeBadge" class="badge"></span>
+    </div>
+    <div class="top-status">
+      <span id="lifeBadge" class="badge"></span>
+      <span class="screen-ctl">Layar LCD: <b id="screenState"></b>
+        <button class="btn sm" id="quickScreen"></button>
+      </span>
+      <span id="conn" class="conn" title="Koneksi ke server"></span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="openLcd">Buka layar LCD</button>
+      <button class="btn ghost" id="logout">Keluar</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="input" class="active">Input suara</button>
+    <button data-tab="daftar">Daftar &amp; Log</button>
+    <button data-tab="layar">Layar LCD</button>
+    <button data-tab="laporan">Laporan &amp; Final</button>
+    <button data-tab="pengaturan">Pengaturan</button>
+  </nav>
+  <div id="banners"></div>
+
+  <main>
+    <!-- ---------- INPUT ---------- -->
+    <section class="panel" data-panel="input">
+      <div class="input-grid">
+        <div class="input-main card">
+          <div class="mode-switch" id="modeSwitch">
+            <button data-mode="lembar" class="active">Per lembar <small>(utama)</small></button>
+            <button data-mode="tally">Tally cepat <small>(cadangan)</small></button>
+          </div>
+
+          <div id="modeLembar">
+            <div class="sheet-head">
+              <div>Lembar <b id="sheetNo">#1</b></div>
+              <div class="muted">Tandai calon yang dicoblos: klik kartu atau tekan angka <kbd>1</kbd>–<kbd class="kbdMax">8</kbd></div>
+            </div>
+            <div class="cand-grid" id="pickGrid"></div>
+            <div class="preview" id="preview"></div>
+            <div class="actions">
+              <button class="btn" id="btnClear">Kosongkan <kbd>Esc</kbd></button>
+              <button class="btn primary big" id="btnSave">Simpan lembar <kbd>Enter</kbd></button>
+            </div>
+          </div>
+
+          <div id="modeTally" hidden>
+            <div class="sheet-head">
+              <div><b>Tally cepat</b></div>
+              <div class="muted">Setiap nama dibacakan, tekan kartu calon atau angka <kbd>1</kbd>–<kbd class="kbdMax">8</kbd>: langsung +1 di layar.</div>
+            </div>
+            <div class="cand-grid tally-grid" id="tallyGrid"></div>
+            <div class="sheet-buttons">
+              <span class="muted">Setiap selesai satu surat, catat jenisnya:</span>
+              <button class="btn ok" data-sheet="sah">Surat sah <kbd>S</kbd></button>
+              <button class="btn" data-sheet="blanko">Blanko <kbd>B</kbd></button>
+              <button class="btn danger" data-sheet="tidak_sah">Tidak sah <kbd>T</kbd></button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="input-side">
+          <div class="card stat-card">
+            <div class="stat-top"><span>Surat dihitung</span><b><span id="stCounted">0</span> / <span id="stVoters">90</span></b></div>
+            <div class="progress"><i id="stProgress"></i></div>
+            <div class="stat-row">
+              <span class="s-sah">Sah <b id="stSah">0</b></span>
+              <span>Blanko <b id="stBlanko">0</b></span>
+              <span class="s-ts">Tidak sah <b id="stTs">0</b></span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Peringkat sementara</h3>
+            <ol class="mini-rank" id="miniRank"></ol>
+          </div>
+          <div class="card">
+            <h3>Input terakhir <span class="muted small">(<kbd>Ctrl</kbd>+<kbd>Z</kbd> batalkan yang terakhir)</span></h3>
+            <ul class="recent" id="recent"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ---------- DAFTAR & LOG ---------- -->
+    <section class="panel" data-panel="daftar" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>Daftar lembar &amp; input</h2>
+          <div class="filters">
+            <select id="entryFilter">
+              <option value="all">Semua</option>
+              <option value="sah">Sah</option>
+              <option value="blanko">Blanko</option>
+              <option value="tidak_sah">Tidak sah</option>
+              <option value="voided">Dibatalkan</option>
+              <option value="tally">Input tally</option>
+            </select>
+            <input id="entrySearch" placeholder="Cari no. lembar / no. calon…">
+          </div>
+        </div>
+        <div class="table-wrap"><table class="tbl" id="entryTable"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Log audit</h2>
+          <div class="filters"><input id="logSearch" placeholder="Cari di log…"></div>
+        </div>
+        <p class="muted small">Log hanya bisa ditambah, tidak bisa diubah atau dihapus. Tersimpan di file <code>data/events-&lt;mode&gt;.jsonl</code>.</p>
+        <div class="table-wrap"><table class="tbl" id="logTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ---------- LAYAR ---------- -->
+    <section class="panel" data-panel="layar" hidden>
+      <div class="grid2">
+        <div class="card">
+          <h2>Tampilan hasil di LCD</h2>
+          <div class="screen-buttons">
+            <button class="btn xl" id="scrHide">Sembunyikan hasil<small>Tampil: "Penghitungan sedang berlangsung"</small></button>
+            <button class="btn xl" id="scrLive">Tampilkan hasil (Live)<small>Perolehan suara realtime</small></button>
+          </div>
+          <h3>Suara efek</h3>
+          <div class="row">
+            <label class="switch"><input type="checkbox" id="soundOn"> Suara aktif</label>
+            <label class="range">Volume <input type="range" id="volume" min="0" max="100" step="5"> <b id="volLbl"></b></label>
+            <button class="btn" id="soundTest">Tes suara</button>
+          </div>
+          <p class="muted small">Suara diputar oleh halaman Layar LCD. Pastikan keluaran suara Windows memakai <b>Speakers (jack audio)</b>, bukan HDMI.</p>
+          <h3>Tampilan</h3>
+          <label class="switch"><input type="checkbox" id="tallyOn"> Tampilkan tally gerbang lima</label>
+          <label class="switch"><input type="checkbox" id="popupOn"> Pop-up isi tiap surat (3 detik, termasuk koreksi)</label>
+          <p class="muted small">Hanya untuk input per lembar. Tidak muncul saat hasil disembunyikan atau setelah final.</p>
+        </div>
+        <div class="card">
+          <h2>Pratinjau layar</h2>
+          <div class="lcd-preview"><iframe id="lcdFrame" src="/layar?preview=1" title="Pratinjau layar LCD" tabindex="-1"></iframe></div>
+          <button class="btn primary" id="openLcd2">Buka layar LCD</button>
+          <ol class="howto">
+            <li>Sambungkan LCD/proyektor (HDMI). Tekan <kbd>Win</kbd>+<kbd>P</kbd> → <b>Extend</b> (Perluas).</li>
+            <li>Klik <b>Buka layar LCD</b>, seret jendelanya ke layar LCD, lalu tekan <kbd>F11</kbd> (atau klik dua kali) agar layar penuh.</li>
+            <li>Klik sekali di layar LCD untuk mengaktifkan suara, lalu tekan <b>Tes suara</b>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- LAPORAN ---------- -->
+    <section class="panel" data-panel="laporan" hidden>
+      <div class="grid2">
+        <div class="card">
+          <h2>Status penghitungan</h2>
+          <div id="lifeBox" class="life-box"></div>
+          <div class="row">
+            <button class="btn primary big" id="btnFinal">Finalkan penghitungan…</button>
+            <button class="btn" id="btnUnlock">Buka kunci…</button>
+          </div>
+          <div id="tieBox" class="tie-box"></div>
+          <h3>Catatan keputusan penyelesaian SERI</h3>
+          <p class="muted small" id="tieHint">Isi bila ada SERI. Catatan tampil di layar LCD (status final) dan tercetak di berita acara.</p>
+          <textarea id="tieNote" rows="3" placeholder="Contoh: Berdasarkan keputusan Kepala Sekolah, calon nomor 04 ditetapkan mengisi kursi terakhir."></textarea>
+          <button class="btn" id="saveTieNote">Simpan catatan</button>
+        </div>
+        <div class="card">
+          <h2>Laporan</h2>
+          <div class="report-buttons">
+            <button class="btn xl" id="btnBA">Berita acara (cetak / PDF)<small>Buka halaman siap cetak A4</small></button>
+            <button class="btn xl" id="btnXlsx">Ekspor Excel (.xlsx)<small>Rekap, daftar lembar, log, statistik</small></button>
+            <button class="btn xl" id="btnBackup">Unduh cadangan (.json)<small>Salin ke flashdisk sebagai cadangan</small></button>
+            <button class="btn xl" id="btnBackupNow">Buat cadangan sekarang<small>Disalin ke folder data/backup</small></button>
+          </div>
+          <p class="muted small">Cadangan otomatis dibuat tiap 10 input atau tiap 1 menit di folder <code>data/backup</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- PENGATURAN ---------- -->
+    <section class="panel" data-panel="pengaturan" hidden>
+      <nav class="subtabs" id="setTabs">
+        <button data-sub="umum" class="active">Mode &amp; data</button>
+        <button data-sub="identitas">Identitas &amp; gambar</button>
+        <button data-sub="calon">Calon</button>
+        <button data-sub="aturan">Aturan</button>
+        <button data-sub="ttd">Penandatangan</button>
+      </nav>
+      <div class="grid2" data-sub-panel="umum">
+        <div class="card">
+          <h2>Mode data</h2>
+          <div id="modeBox" class="life-box"></div>
+          <div class="row">
+            <button class="btn primary" id="btnSwitchMode"></button>
+            <button class="btn danger" id="btnReset"></button>
+          </div>
+          <div id="simBox">
+            <h3>Simulasi (khusus Mode Latihan)</h3>
+            <p class="muted small">Mengisi lembar acak otomatis untuk gladi resik dan uji tampilan.</p>
+            <div class="row">
+              <label>Jumlah lembar <input type="number" id="simCount" value="30" min="1" max="200" style="width:90px"></label>
+              <label>Kecepatan
+                <select id="simSpeed"><option value="1500">Pelan</option><option value="800" selected>Sedang</option><option value="300">Cepat</option></select>
+              </label>
+              <button class="btn" id="simStart">Mulai</button>
+              <button class="btn" id="simStop">Berhenti</button>
+            </div>
+          </div>
+          <h3>Jumlah pemilih (DPT)</h3>
+          <div class="row"><b id="votersNow" class="bignum"></b><button class="btn" id="btnVoters">Ubah…</button></div>
+          <h3>Ganti PIN</h3>
+          <button class="btn" id="btnPin">Ganti PIN…</button>
+        </div>
+        <div class="card">
+          <h2>Berkas pengaturan</h2>
+          <p class="muted small">Simpan seluruh pengaturan (identitas, gambar, calon, aturan, penandatangan) ke satu berkas, untuk cadangan atau dipindah ke laptop lain. Data suara tidak ikut.</p>
+          <div class="row">
+            <button class="btn" id="btnSetExport">Ekspor pengaturan (.json)</button>
+            <button class="btn" id="btnSetImport">Muat pengaturan…</button>
+          </div>
+          <h3>Wizard pengaturan awal</h3>
+          <p class="muted small">Buka lagi langkah-langkah pengaturan dari awal (identitas → calon → aturan → penandatangan). Isian yang sudah ada tetap dipakai.</p>
+          <button class="btn" id="btnWizard">Buka wizard…</button>
+          <h3>Memulai pemilihan baru</h3>
+          <p class="muted small">Jumlah calon, jenis calon, dan aturan terkunci selama masih ada data penghitungan. Untuk pemilihan berikutnya: unduh cadangan &amp; cetak laporan, lalu <b>reset data latihan dan data resmi</b> (data lama diarsipkan, tidak dihapus), kemudian ubah pengaturan.</p>
+        </div>
+      </div>
+      <div class="card" data-sub-panel="identitas" hidden>
+        <h2>Identitas sekolah &amp; pemilihan</h2>
+        <div id="setIdentity"></div>
+        <h2 style="margin-top:22px">Logo &amp; gambar</h2>
+        <div id="setMedia"></div>
+      </div>
+      <div class="card" data-sub-panel="calon" hidden>
+        <h2>Data calon</h2>
+        <div id="setCands"></div>
+      </div>
+      <div class="card" data-sub-panel="aturan" hidden>
+        <h2>Aturan pemilihan</h2>
+        <div id="setRules"></div>
+      </div>
+      <div class="card" data-sub-panel="ttd" hidden>
+        <h2>Penandatangan berita acara</h2>
+        <div id="setOfficials"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ Wizard pertama kali ============ -->
+<div id="wizard" class="wizard" hidden>
+  <div class="wz-card">
+    <header class="wz-head">
+      <div><b>Pengaturan awal Sirekap</b><span class="muted" id="wzSub">Isi sekali, bisa diubah kapan saja di menu Pengaturan.</span></div>
+      <ol class="wz-steps" id="wzSteps"></ol>
+    </header>
+    <div class="wz-body">
+      <section data-step="0"><h2>Sekolah &amp; pemilihan</h2><div id="wzIdentity"></div><h3>Logo &amp; gambar <small class="muted">(boleh dilewati)</small></h3><div id="wzMedia"></div></section>
+      <section data-step="1" hidden><h2>Calon</h2><div id="wzCands"></div></section>
+      <section data-step="2" hidden><h2>Aturan &amp; jumlah pemilih</h2><div id="wzRules"></div></section>
+      <section data-step="3" hidden><h2>Penandatangan berita acara</h2><div id="wzOfficials"></div></section>
+      <section data-step="4" hidden><h2>Selesai</h2><div id="wzDone"></div></section>
+    </div>
+    <footer class="wz-foot">
+      <span class="err" id="wzErr"></span>
+      <button class="btn" id="wzBack">Kembali</button>
+      <button class="btn primary big" id="wzNext">Lanjut</button>
+    </footer>
+  </div>
+</div>
+
+<dialog id="modal"><form method="dialog" id="modalForm"></form></dialog>
+<div id="toast"></div>
+
+<script src="/static/common.js"></script>
+<script src="/static/settings.js"></script>
+<script src="/static/operator.js"></script>
+</body>
+</html>

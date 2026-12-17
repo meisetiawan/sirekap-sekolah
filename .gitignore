@@ -1,0 +1,17 @@
+# Data penghitungan, PIN, cadangan, logo/foto/latar sekolah: JANGAN diunggah.
+data/
+# Dokumen sekolah (DPT, PDF berisi nama & foto)
+dokumen/
+# Folder lama berisi foto/logo (versi 1)
+assets/
+# Berkas cadangan/ekspor yang diunduh dari aplikasi
+Cadangan-Sirekap-*.json
+Pengaturan-Sirekap-*.json
+Rekap-*.xlsx
+# Lain-lain
+node_modules/
+.claude/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

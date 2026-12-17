@@ -1,0 +1,15 @@
+{
+  "name": "sirekap-sekolah",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Rekap suara realtime pemilihan di sekolah (Wakil Kepala Sekolah, Ketua OSIS, dll.): offline, satu laptop, tampil di LCD.",
+  "license": "MIT",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js --open",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

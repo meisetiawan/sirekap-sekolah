@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layar Rekap</title>
+<link rel="stylesheet" href="/static/layar.css">
+</head>
+<body>
+<div id="stage">
+  <header class="hdr">
+    <div class="logos">
+      <div class="logo-badge"><img id="logoSekolah" alt="Logo sekolah"></div>
+      <div class="logo-badge"><img id="logoPanitia" alt="Logo panitia"></div>
+    </div>
+    <div class="titles">
+      <div class="eyebrow" id="tEyebrow"></div>
+      <h1 id="tMain"></h1>
+      <div class="sub" id="tSub"></div>
+    </div>
+    <div class="status">
+      <div class="pills">
+        <span id="modePill" class="pill pill-latihan" hidden>MODE LATIHAN</span>
+        <span id="statePill" class="pill"></span>
+      </div>
+      <div class="meta" id="tMeta"></div>
+    </div>
+  </header>
+
+  <main id="board" hidden>
+    <section class="cards">
+      <div id="colHeads"></div>
+      <div id="cardArea"></div>
+    </section>
+    <aside class="panel">
+      <div class="panel-block">
+        <div class="lbl">Surat suara dihitung</div>
+        <div class="big"><span id="sCounted">0</span><small>/ <span id="sVoters">90</span></small></div>
+        <div class="progress"><i id="sProgress"></i></div>
+        <div class="progress-meta"><span id="sPct">0%</span><span>Sisa <b id="sRemaining">90</b></span></div>
+      </div>
+      <div class="tiles">
+        <div class="tile tile-sah"><div class="lbl">Sah</div><div class="num" id="sSah">0</div></div>
+        <div class="tile tile-blanko"><div class="lbl">Blanko</div><div class="num" id="sBlanko">0</div></div>
+        <div class="tile tile-ts"><div class="lbl">Tidak sah</div><div class="num" id="sTs">0</div></div>
+      </div>
+      <div class="panel-row"><span class="lbl">Total suara sah calon</span><b id="sVotes">0</b></div>
+      <div class="panel-block last" id="lastBox">
+        <div class="lbl">Lembar terakhir</div>
+        <div id="lastSheet" class="last-sheet">–</div>
+      </div>
+      <div class="panel-block result" id="resultBox" hidden>
+        <div class="lbl">Hasil akhir</div>
+        <div id="resultText"></div>
+        <div id="tieNote" class="tie-note" hidden></div>
+      </div>
+      <div class="rules"></div>
+      <div class="updated">Diperbarui <span id="sUpdated">–</span></div>
+    </aside>
+  </main>
+
+  <section id="curtain">
+    <div class="curtain-head">
+      <div class="curtain-title">Penghitungan suara sedang berlangsung<span class="dots"><i>.</i><i>.</i><i>.</i></span></div>
+      <div class="curtain-sub">Hasil perolehan suara akan ditampilkan oleh panitia</div>
+    </div>
+    <div class="roster" id="roster"></div>
+  </section>
+
+  <div id="pop" hidden><div class="pop-box" id="popBox"></div></div>
+
+  <div id="conn" hidden>Koneksi ke aplikasi terputus – menyambung ulang…</div>
+</div>
+<button id="soundBtn" hidden>Klik di sini untuk mengaktifkan suara</button>
+<script src="/static/sound.js"></script>
+<script src="/static/common.js"></script>
+<script src="/static/layar.js"></script>
+</body>
+</html>
