@@ -318,3 +318,7 @@ body.idle { cursor: none; }
 .colhead { gap: 10px; white-space: nowrap; }
 [data-cols="3"] .colhead { font-size: 15px; letter-spacing: .1em; }
 [data-cols="3"] .colhead em { font-size: 12.5px; letter-spacing: .08em; }
+
+/* ---------- credit pembuat ---------- */
+#stage > .credit { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 15px; letter-spacing: .04em; color: rgba(201, 212, 230, .6); z-index: 1; pointer-events: none; }
+#stage > .credit b { color: rgba(243, 246, 251, .82); font-weight: 700; }

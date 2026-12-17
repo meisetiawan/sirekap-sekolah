@@ -56,4 +56,4 @@ Struktur singkat:
 - `test/`: tes otomatis (`node --test`).
 
 ## Lisensi
-[MIT](LICENSE).
+[MIT](LICENSE) © 2026 Meiseti Awan. Silakan dipakai dan dikembangkan, dengan tetap mencantumkan nama pembuat.
